@@ -1,0 +1,14 @@
+---
+# Solo lee el remoto: no hace pull ni toca el contenido (de eso se encargan los timers de cada equipo).
+- name: Stacks | Remoto de {{ stacks_repo_path }}
+  # El módulo git clonaría o actualizaría el repositorio; aquí solo se lee el remoto.
+  ansible.builtin.command: git -C {{ stacks_repo_path }} remote get-url origin  # noqa: command-instead-of-module
+  register: stacks_repo_remote
+  changed_when: false
+  check_mode: false
+
+- name: Stacks | Origen correcto de {{ stacks_repo_path }}
+  ansible.builtin.assert:
+    that: (stacks_repo_remote.stdout | regex_replace('\.git$', '')) == stacks_repo_url
+    fail_msg: "{{ stacks_repo_path }} apunta a {{ stacks_repo_remote.stdout }}; se esperaba {{ stacks_repo_url }}."
+    quiet: true

@@ -1,0 +1,6 @@
+---
+# Timers de systemd que tienen que estar habilitados y activos (sin el sufijo .timer).
+timers_units: []
+
+# false = solo comprueba; true = habilita y arranca los que falten.
+timers_apply: false

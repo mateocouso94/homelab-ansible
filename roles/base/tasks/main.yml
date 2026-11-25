@@ -1,0 +1,35 @@
+---
+- name: Base | El sistema es Debian {{ base_debian_major }}
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Debian'
+      - ansible_facts['distribution_major_version'] == base_debian_major
+    fail_msg: >-
+      Se esperaba Debian {{ base_debian_major }} y hay
+      {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_major_version'] }}.
+    quiet: true
+
+- name: Base | Leer la zona horaria actual
+  ansible.builtin.command: timedatectl show --property=Timezone --value
+  register: base_tz
+  changed_when: false
+  check_mode: false
+
+- name: Base | La zona horaria es {{ base_timezone }}
+  ansible.builtin.assert:
+    that: base_tz.stdout == base_timezone
+    fail_msg: "Zona horaria {{ base_tz.stdout }}; se esperaba {{ base_timezone }}."
+    quiet: true
+  when: not base_manage_timezone
+
+- name: Base | Fijar la zona horaria
+  ansible.builtin.command: timedatectl set-timezone {{ base_timezone }}
+  when:
+    - base_manage_timezone
+    - base_tz.stdout != base_timezone
+  changed_when: true
+
+- name: Base | Paquetes básicos instalados
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present

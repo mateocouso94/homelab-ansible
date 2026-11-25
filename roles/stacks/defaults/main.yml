@@ -1,0 +1,11 @@
+---
+# Carpeta con un docker-compose por servicio y el repositorio del que viene.
+stacks_root: /opt/ci
+stacks_root_repo: ""
+
+# Lista de stacks: name, path y, si es un repositorio aparte, repo.
+stacks_list: []
+
+# false = solo comprueba que todos los contenedores de cada stack están en marcha.
+# true  = ejecuta "docker compose up -d" en cada stack (útil al reconstruir un equipo).
+stacks_apply: false

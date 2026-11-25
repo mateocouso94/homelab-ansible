@@ -1,0 +1,10 @@
+---
+# Si Docker no está instalado (por ejemplo, un mini PC reinstalado), se instala
+# desde el repositorio oficial de Docker. En los equipos actuales este paso se salta.
+docker_install_if_missing: true
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin

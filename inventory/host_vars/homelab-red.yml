@@ -1,0 +1,25 @@
+# homelab-red: DNS/DHCP (AdGuard), monitorización y servicios auxiliares.
+# Deducido de github.com/mateocouso94/homelab-red-infra: revísalo antes del primer --check.
+
+stacks_root: /opt/ci
+stacks_root_repo: https://github.com/mateocouso94/homelab-red-infra
+
+stacks_list:
+  - name: adguard
+    path: /opt/ci/adguard
+  - name: monitoring
+    path: /opt/ci/monitoring
+  - name: uptime-kuma
+    path: /opt/ci/uptime-kuma
+  - name: smartctl-exporter
+    path: /opt/ci/smartctl-exporter
+  - name: open-webui
+    path: /opt/ci/open-webui
+  - name: ipad-dashboard
+    path: /opt/ci/ipad-dashboard
+
+timers_units:
+  - git-autocommit
+  - homelab-backup
+  - homelab-backup-verify
+  - informe-homelab

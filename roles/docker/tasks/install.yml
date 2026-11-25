@@ -1,0 +1,17 @@
+---
+# Instalación limpia de Docker en Debian, siguiendo la guía oficial (docs.docker.com/engine/install/debian).
+- name: Docker | Repositorio oficial de Docker
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: [deb]
+    uris: https://download.docker.com/linux/debian
+    suites: ["{{ ansible_facts['distribution_release'] }}"]
+    components: [stable]
+    architectures: ["{{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else 'arm64' }}"]
+    signed_by: https://download.docker.com/linux/debian/gpg
+
+- name: Docker | Paquetes de Docker
+  ansible.builtin.apt:
+    name: "{{ docker_packages }}"
+    state: present
+    update_cache: true

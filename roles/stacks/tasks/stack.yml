@@ -1,0 +1,39 @@
+---
+- name: Stacks | Repositorio propio de {{ stacks_item.name }}
+  ansible.builtin.include_tasks: repo.yml
+  vars:
+    stacks_repo_path: "{{ stacks_item.path }}"
+    stacks_repo_url: "{{ stacks_item.repo }}"
+  when: stacks_item.repo is defined
+
+- name: Stacks | Servicios definidos en {{ stacks_item.name }}
+  ansible.builtin.command: docker compose config --services
+  args:
+    chdir: "{{ stacks_item.path }}"
+  register: stacks_defined
+  changed_when: false
+  check_mode: false
+
+- name: Stacks | Levantar {{ stacks_item.name }}
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ stacks_item.path }}"
+  register: stacks_up
+  changed_when: stacks_up.stderr is search('Creat|Recreat|Start')
+  when: stacks_apply
+
+- name: Stacks | Servicios en marcha en {{ stacks_item.name }}
+  ansible.builtin.command: docker compose ps --services --status running
+  args:
+    chdir: "{{ stacks_item.path }}"
+  register: stacks_running
+  changed_when: false
+  check_mode: false
+
+- name: Stacks | Todo en marcha en {{ stacks_item.name }}
+  ansible.builtin.assert:
+    that: stacks_defined.stdout_lines | difference(stacks_running.stdout_lines) | length == 0
+    fail_msg: >-
+      En {{ stacks_item.name }} no están en marcha:
+      {{ stacks_defined.stdout_lines | difference(stacks_running.stdout_lines) | join(', ') }}
+    quiet: true

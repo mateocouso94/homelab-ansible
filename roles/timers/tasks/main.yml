@@ -1,0 +1,29 @@
+---
+# Los ficheros .service y .timer los instala cada proyecto (install.sh de las copias, deploy/ de la web...).
+# Aquí solo se comprueba que están habilitados y activos.
+- name: Timers | Habilitar y arrancar
+  ansible.builtin.systemd_service:
+    name: "{{ item }}.timer"
+    enabled: true
+    state: started
+  loop: "{{ timers_units }}"
+  when: timers_apply
+
+- name: Timers | Leer estado
+  ansible.builtin.systemd_service:
+    name: "{{ item }}.timer"
+  register: timers_status
+  loop: "{{ timers_units }}"
+
+- name: Timers | Todos habilitados y activos
+  ansible.builtin.assert:
+    that:
+      - item.status.UnitFileState | default('') == 'enabled'
+      - item.status.ActiveState | default('') == 'active'
+    fail_msg: >-
+      {{ item.item }}.timer está {{ item.status.UnitFileState | default('sin instalar') }}
+      y {{ item.status.ActiveState | default('inactivo') }}.
+    quiet: true
+  loop: "{{ timers_status.results }}"
+  loop_control:
+    label: "{{ item.item }}"

@@ -1,0 +1,22 @@
+# homelab-apps: contenedores de aplicaciones, entre ellos la web mcouso.es.
+# Deducido de github.com/mateocouso94/homelab-infra y mcouso-web: revísalo antes del primer --check.
+
+stacks_root: /opt/ci
+stacks_root_repo: https://github.com/mateocouso94/homelab-infra
+
+stacks_list:
+  - name: cloudflared
+    path: /opt/ci/cloudflared
+  - name: monitoring
+    path: /opt/ci/monitoring
+  - name: smartctl-exporter
+    path: /opt/ci/smartctl-exporter
+  - name: portfolio
+    path: /opt/ci/portfolio
+    repo: https://github.com/mateocouso94/mcouso-web
+
+timers_units:
+  - git-autocommit
+  - mcouso-web-update
+  - homelab-backup
+  - homelab-backup-verify

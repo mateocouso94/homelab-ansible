@@ -1,0 +1,15 @@
+---
+# Versión de Debian esperada en los mini PC.
+base_debian_major: "13"
+
+base_timezone: Europe/Madrid
+# false = solo comprueba la zona horaria; true = la corrige si no coincide.
+base_manage_timezone: false
+
+# Paquetes que deben estar instalados. "present" no actualiza nada: si ya están, no cambia nada.
+base_packages:
+  - git
+  - curl
+  - ca-certificates
+  - restic
+  - sqlite3

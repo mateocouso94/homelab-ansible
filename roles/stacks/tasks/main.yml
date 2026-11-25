@@ -1,0 +1,14 @@
+---
+- name: Stacks | Comprobar el repositorio de {{ stacks_root }}
+  ansible.builtin.include_tasks: repo.yml
+  vars:
+    stacks_repo_path: "{{ stacks_root }}"
+    stacks_repo_url: "{{ stacks_root_repo }}"
+  when: stacks_root_repo | length > 0
+
+- name: Stacks | Comprobar cada stack
+  ansible.builtin.include_tasks: stack.yml
+  loop: "{{ stacks_list }}"
+  loop_control:
+    loop_var: stacks_item
+    label: "{{ stacks_item.name }}"

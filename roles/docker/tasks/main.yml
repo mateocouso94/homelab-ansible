@@ -1,0 +1,29 @@
+---
+- name: Docker | ¿Está instalado?
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: docker_bin
+
+- name: Docker | Instalar desde el repositorio oficial
+  ansible.builtin.include_tasks: install.yml
+  when:
+    - not docker_bin.stat.exists
+    - docker_install_if_missing
+
+- name: Docker | El servicio está habilitado y en marcha
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Docker | Docker Compose v2 responde
+  ansible.builtin.command: docker compose version --short
+  register: docker_compose_version
+  changed_when: false
+  check_mode: false
+  when: docker_bin.stat.exists
+
+- name: Docker | Versión de Compose
+  ansible.builtin.debug:
+    msg: "Docker Compose {{ docker_compose_version.stdout }}"
+  when: docker_bin.stat.exists

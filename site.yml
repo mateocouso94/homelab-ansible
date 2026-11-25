@@ -1,0 +1,16 @@
+---
+# Playbook principal del homelab.
+# Fase 1, adoptar sin cambiar: con los valores por defecto solo comprueba que cada mini PC
+# está como se espera. Si algo no cuadra, falla y dice qué; no lo "arregla" por su cuenta.
+# Uso normal:  ansible-playbook site.yml --check --diff   ->  el objetivo es changed=0
+- name: Homelab | base, Docker, stacks y timers
+  hosts: homelab
+  roles:
+    - role: base
+      tags: [base]
+    - role: docker
+      tags: [docker]
+    - role: stacks
+      tags: [stacks]
+    - role: timers
+      tags: [timers]
