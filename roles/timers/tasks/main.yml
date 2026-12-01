@@ -14,16 +14,27 @@
     name: "{{ item }}.timer"
   register: timers_status
   loop: "{{ timers_units }}"
+  loop_control:
+    label: "{{ item }}.timer"
 
-- name: Timers | Todos habilitados y activos
+- name: Timers | Resumen
+  ansible.builtin.set_fact:
+    timers_missing: "{{ timers_status.results | selectattr('status.LoadState', 'equalto', 'not-found') | map(attribute='item') | list }}"
+    timers_disabled: >-
+      {{ timers_status.results | rejectattr('status.LoadState', 'equalto', 'not-found')
+         | rejectattr('status.UnitFileState', 'equalto', 'enabled') | map(attribute='item') | list }}
+    timers_inactive: >-
+      {{ timers_status.results | rejectattr('status.LoadState', 'equalto', 'not-found')
+         | rejectattr('status.ActiveState', 'equalto', 'active') | map(attribute='item') | list }}
+
+- name: Timers | Todos instalados, habilitados y activos
   ansible.builtin.assert:
     that:
-      - item.status.UnitFileState | default('') == 'enabled'
-      - item.status.ActiveState | default('') == 'active'
+      - timers_missing | length == 0
+      - timers_disabled | length == 0
+      - timers_inactive | length == 0
     fail_msg: >-
-      {{ item.item }}.timer está {{ item.status.UnitFileState | default('sin instalar') }}
-      y {{ item.status.ActiveState | default('inactivo') }}.
-    quiet: true
-  loop: "{{ timers_status.results }}"
-  loop_control:
-    label: "{{ item.item }}"
+      No existen: {{ timers_missing | join(', ') or 'ninguno' }}.
+      Sin habilitar: {{ timers_disabled | join(', ') or 'ninguno' }}.
+      Sin activar: {{ timers_inactive | join(', ') or 'ninguno' }}.
+    success_msg: "OK: {{ timers_units | join(', ') }}"
