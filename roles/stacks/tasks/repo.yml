@@ -9,6 +9,9 @@
 
 - name: Stacks | Origen correcto de {{ stacks_repo_path }}
   ansible.builtin.assert:
-    that: (stacks_repo_remote.stdout | regex_replace('\.git$', '')) == stacks_repo_url
+    # Se compara solo usuario/repo: vale igual https, git@github.com: o un alias SSH como git@github-infra:
+    that: >-
+      (stacks_repo_remote.stdout | regex_replace('\.git$', '') | regex_search('[^/:]+/[^/:]+$'))
+      == (stacks_repo_url | regex_replace('\.git$', '') | regex_search('[^/:]+/[^/:]+$'))
     fail_msg: "{{ stacks_repo_path }} apunta a {{ stacks_repo_remote.stdout }}; se esperaba {{ stacks_repo_url }}."
     quiet: true
