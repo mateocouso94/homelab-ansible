@@ -22,4 +22,4 @@ timers_units:
   - git-autocommit
   - homelab-backup
   - homelab-backup-verify
-  - informe-homelab     # informe diario con la IA del PC (08:30; el domingo, semanal)
+  - informe-homelab     # informe diario con la IA del PC (05:00; el domingo, semanal)
