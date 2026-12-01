@@ -6,6 +6,13 @@ Ansible para los dos mini PC de mi homelab (Debian 13): `homelab-red` (DNS/DHCP 
 
 El homelab ya funciona y está configurado a mano. Igual que hice al [pasar Cloudflare a Terraform](https://mcouso.es/notas/mi-cloudflare-en-terraform/), la primera fase tiene una sola regla: **Ansible tiene que describir lo que ya existe sin modificar nada**.
 
+**Estado (1 de diciembre de 2026): conseguido.** Los dos equipos pasan `--check --diff` con `changed=0`:
+
+```
+homelab-apps : ok=34   changed=0   unreachable=0   failed=0   skipped=10
+homelab-red  : ok=39   changed=0   unreachable=0   failed=0   skipped=15
+```
+
 Por eso, con los valores por defecto, el playbook **solo comprueba**. Si algo no está como se espera, falla y dice qué; no lo corrige por su cuenta. El objetivo es que esto termine con `changed=0` en los dos equipos:
 
 ```bash
@@ -36,11 +43,11 @@ ansible-playbook site.yml --check --diff --limit homelab-apps
 ansible-playbook site.yml --check --tags stacks         # solo los contenedores
 ```
 
-`homelab-red` se gestiona en local y `homelab-apps` por SSH (con clave). El usuario necesita `sudo`; si pide contraseña, añade `-K`.
+`homelab-red` se gestiona en local y `homelab-apps` por SSH con clave, con el usuario `mattcouso94` y `sudo` (`-K` pide su contraseña).
 
 ## Siguientes fases
 
-1. Conseguir `changed=0` en los dos equipos y dejarlo como comprobación periódica.
+1. ~~Conseguir `changed=0` en los dos equipos~~ (hecho). Dejarlo como comprobación periódica.
 2. Reconstruir un mini PC desde cero con el playbook (`stacks_apply` y `timers_apply` a `true`), restaurando los datos desde restic.
 3. Añadir la réplica de la Raspberry Pi.
 
